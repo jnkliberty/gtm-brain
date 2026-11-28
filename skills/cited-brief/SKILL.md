@@ -28,7 +28,7 @@ Both branches read the same files and write one proposal each.
 - `brain/proof.md`: customer proof points (`pf-`). Use a row only when `May publish` is `yes`.
 - `brain/sources.md`: which place wins, and how fresh a copy must be. A fact with no row there is a gap (`source-unmapped`). An answer engine's text is never the source of a company fact. A source past its limit is **stale**.
 - `brain/search/reviews.csv` and `brain/search/competitors.md`: where a question's `Source` column points. Read them only to quote an existing source in a not-ready proposal.
-- `brain/calls/call-notes.csv`: the buyer's words, as vocabulary for the brief. Call quotes stay in the internal proposal (`call-private`, `draft-public-only`); a person clears any use on the page.
+- `brain/calls/call-notes.csv`: the buyer's words, as vocabulary for the brief. Call quotes stay in the internal proposal (`call-private`, `call-no-public-draft`); a person clears any use on the page.
 - `brain/search/writing-rules.md`: `rule-repeat-phrase`, `rule-long-sentence`, and `rule-banned-phrase`.
 - `brain/voice.md`: the voice rules, each a yes/no question about a draft.
 

@@ -47,4 +47,4 @@ Eligible domains: 2 (harborledger.example, summitfleet.example); rule: theme-two
 - The CRM export has no field for handoff notes copied by hand (brain/field-rules.md and brain/crm-export/README.md map none).
 
 ## Private boundary
-Internal review only (`call-private`, `draft-public-only`). External use needs separate human clearance. The excerpts are the starter's invented notes; no real call is quoted.
+Internal review only (`call-private`, `call-no-public-draft`). External use needs separate human clearance. The excerpts are the starter's invented notes; no real call is quoted.

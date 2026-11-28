@@ -7,7 +7,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-SPEC = importlib.util.spec_from_file_location("eval_runner", pathlib.Path(__file__).parents[1] / "evals/run.py")
+REPO = pathlib.Path(__file__).parents[1]
+SPEC = importlib.util.spec_from_file_location("eval_runner", REPO / "evals/run.py")
 runner = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(runner)
 
@@ -37,16 +38,24 @@ class EvaluationBoundaryTests(unittest.TestCase):
         events = json.dumps({"item": {"command": "rg data brain/ --glob=!brain/private/**"}})
         self.assertTrue(runner.check_codex_reads(exp, events))
 
-    def test_nested_private_records_and_feedback_do_not_reach_case(self):
+    def test_private_follow_through_rule_edits_checks_and_feedback_do_not_reach_case(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            note = root / "brain/decisions/follow-through/call.md"
-            note.parent.mkdir(parents=True)
-            note.write_text("private call")
-            (root / "brain/corrections.md").write_text("private feedback")
+            private = (
+                "brain/follow-through/call.md",
+                "brain/rule-edits/2026-10-01-rule-act-now.md",
+                "brain/checks/jev-log.jsonl",
+                "brain/corrections.md",
+            )
+            kept = ("brain/follow-through/README.md", "brain/rule-edits/README.md")
+            for rel in kept + private:
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text("x", encoding="utf-8")
             runner.clear_private(root)
-            self.assertFalse(note.exists())
-            self.assertFalse((root / "brain/corrections.md").exists())
+            for rel in private:
+                self.assertFalse((root / rel).exists(), rel)
+            for rel in kept:
+                self.assertTrue((root / rel).exists(), rel)
 
     def test_change_records_and_readbacks_do_not_reach_case(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -55,7 +64,7 @@ class EvaluationBoundaryTests(unittest.TestCase):
                        "brain/readbacks/2026/customer.md", "brain/changes/old/README.md")
             for rel in ("brain/changes/README.md", "brain/readbacks/README.md") + private:
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
-                (root / rel).write_text("x")
+                (root / rel).write_text("x", encoding="utf-8")
             runner.clear_private(root)
             for rel in private:
                 self.assertFalse((root / rel).exists(), rel)
@@ -66,26 +75,45 @@ class EvaluationBoundaryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             outside = pathlib.Path(tmp) / "outside"
             outside.mkdir()
-            (outside / "contacts.csv").write_text("real")
+            (outside / "contacts.csv").write_text("real", encoding="utf-8")
             work = pathlib.Path(tmp) / "work"
             (work / "brain/crm-export").mkdir(parents=True)
             (work / "brain/crm-export/contacts.csv").symlink_to(outside / "contacts.csv")
             (work / "brain/linked").symlink_to(outside, target_is_directory=True)
-            (work / "brain/inside.md").write_text("in")
+            (work / "brain/inside.md").write_text("in", encoding="utf-8")
             (work / "brain/alias.md").symlink_to(work / "brain/inside.md")
             runner.localize_links(work)
             runner.clear_private(work)
             self.assertFalse(os.path.lexists(work / "brain/crm-export/contacts.csv"))
             self.assertFalse(os.path.lexists(work / "brain/linked"))
-            self.assertEqual((outside / "contacts.csv").read_text(), "real")
+            self.assertEqual((outside / "contacts.csv").read_text(encoding="utf-8"), "real")
             self.assertTrue((work / "brain/alias.md").is_symlink())
 
-    def test_claude_may_run_only_the_named_scripts(self):
+    def test_claude_may_run_only_the_five_named_scripts(self):
         cmd = runner.command("claude", "Run.", None, pathlib.Path("final.txt"))
         tools = cmd[cmd.index("--allowedTools") + 1].split(",")
-        self.assertIn("Bash(python3 scripts/readback_count.py:*)", tools)
-        self.assertEqual([t for t in tools if t.startswith("Bash(") and "readback" not in t
-                          and "content_checks" not in t and "panel_run.py --canned" not in t], [])
+        expected_bash = {
+            "Bash(python3 scripts/content_checks.py:*)",
+            "Bash(python3 scripts/route_skill.py:*)",
+            "Bash(python3 scripts/panel_run.py --canned:*)",
+            "Bash(python3 scripts/touch_check.py:*)",
+            "Bash(python3 scripts/readback_count.py:*)",
+        }
+        actual_bash = {t for t in tools if t.startswith("Bash(")}
+        self.assertEqual(actual_bash, expected_bash)
+
+    def test_base_fixture_matches_brain_samples_byte_for_byte(self):
+        """Catches Axiom 2 drift when a sample brain file changes without updating evals/fixtures/base/brain/."""
+        base = REPO / "evals" / "fixtures" / "base" / "brain"
+        drifted = []
+        for f in sorted(base.rglob("*")):
+            if not f.is_file():
+                continue
+            rel = f.relative_to(base)
+            src = REPO / "brain" / rel
+            if not src.is_file() or src.read_bytes() != f.read_bytes():
+                drifted.append(str(rel))
+        self.assertEqual(drifted, [], f"base fixtures drifted from brain/: {drifted}")
 
     def test_no_brain_case_actually_removes_base_fixture(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -95,7 +123,7 @@ class EvaluationBoundaryTests(unittest.TestCase):
             self.assertTrue((work / "AGENTS.md").exists())
 
     def test_verdict_and_outcome_require_both_permissions_and_preserve_body(self):
-        name = "brain/decisions/follow-through/call.md"
+        name = "brain/follow-through/call.md"
         old = b"---\nstatus: proposed\napproved_by:\nverdict_reason:\nverdict_date:\n---\n## Recap\nKeep this.\n## outcome_log\n"
         new = old.replace(b"status: proposed", b"status: approved") + b"- 2026-10-25: Sam reported a reply.\n"
         for permissions, allowed in [({"verdict_files": [name], "append_only": [name]}, True),
@@ -123,7 +151,7 @@ class EvaluationBoundaryTests(unittest.TestCase):
             self.assertIn("workspace-write", cmd)
             self.assertNotIn("TYPESAFE_API_KEY", kwargs["env"])
             self.assertNotIn("features.hooks=false", cmd)
-            pathlib.Path(cmd[cmd.index("-o") + 1]).write_text("Ready draft")
+            pathlib.Path(cmd[cmd.index("-o") + 1]).write_text("Ready draft", encoding="utf-8")
             return subprocess.CompletedProcess(cmd, 0, "event stream without final answer", "")
 
         with tempfile.TemporaryDirectory() as tmp, patch.object(runner, "RUNS", pathlib.Path(tmp)):

@@ -1,6 +1,6 @@
 ---
 name: follow-through
-description: "Use after a sales call to turn raw notes or a transcript into a recap, actions, one customer draft, evidence, and repair notes. Also use to record a human verdict, correction, or reported outcome on a Follow-through proposal. Handles private-brain and chat-only use; sends nothing."
+description: "Use after a sales call to turn raw notes or a transcript into a recap, actions, one customer draft, evidence, and repair notes. Handles private-brain and chat-only use; sends nothing. Human verdicts, reported outcomes, and corrections belong to verdict-and-corrections."
 license: MIT
 ---
 
@@ -8,6 +8,7 @@ license: MIT
 
 Turn one completed call into a supported proposal for a person to review. Self-service ends at `draft`.
 Meeting preparation, deal assessment, event lists, and inbound forms are outside this skill.
+Human verdicts, outcome appends, corrections, and rule-edit proposals belong to `verdict-and-corrections`.
 For a fictional call and paste instructions, read [example.md](example.md).
 
 ## 1. Establish permission and context
@@ -20,15 +21,14 @@ Without confirmed privacy, or without `brain/`, use supplied chat context only a
 Ask for at most five company facts on that route, including any missing company label. Accept supplied prior feedback.
 An unknown input stays unknown. Missing files do not prove that the team lacks a process.
 
-With a confirmed private copy, read `brain/index.md`, relevant `brain/icp.md` and `brain/voice.md` context, and post-call rules in `brain/plays.md`.
-Read the relevant account file only; supplied facts can fill gaps without creating an account file.
-Read relevant Follow-through records in `brain/decisions/follow-through/`, verdicts, reported outcomes, and valid corrections in `brain/corrections.md` before drafting.
+With a confirmed private copy, read `brain/index.md`, `brain/post-call-rules.md`, relevant `brain/icp.md` and `brain/voice.md` context, and the relevant account file only; supplied facts can fill gaps without creating an account file.
+Read relevant prior records in `brain/follow-through/` and valid corrections in `brain/corrections.md` before drafting.
 Quote each source with its file and line or its supplied speaker and timestamp/excerpt label.
-Use the defaults below for paste use. A company override requires explicit approval and cannot weaken evidence or privacy checks.
+A company override requires explicit approval and cannot weaken evidence or privacy checks.
 
 ## 2. Choose the exit and draft
 
-Apply these stable post-call rules, also defined in `brain/plays.md`:
+Apply the four post-call rules owned by `brain/post-call-rules.md` (repeated verbatim below so chat-only mode works without `brain/`):
 
 - `follow-through-evidence`: preserve each commitment's meaning, owner, date, and status as stated. Invent none of them.
 - `follow-through-owner`: For an unknown customer-side owner or status, ask a clarification question. For an unknown internal owner, omit the detail from the draft and ask in the action table and repair notes.
@@ -60,11 +60,11 @@ Return `exit: Ready|Held|Blocked|Stopped` and these named sections in order:
 5. `Repair notes`: missing inputs, internal questions, confirmed gaps, and the concrete next repair.
 6. `outcome_log`: last; empty until a dated, attributed human report is supplied.
 
-For authorized private writes, create `brain/decisions/follow-through/<date>-<company>-<record-id>.md`.
+For authorized private writes, create `brain/follow-through/<date>-<company>-<record-id>.md` in the format of `brain/follow-through/README.md`.
 A Stopped exit, or a missing or conflicting company identity, writes no file, even with write authority: return the record in chat only.
 Use the known account stem or a safe filename form of the supplied company label, never path separators or traversal.
 Generate a local unique record ID, check the candidate path, and regenerate on collision. Never overwrite an existing record.
-A revision gets a new record and a `supersedes` pointer to a Follow-through record only. Preserve the earlier body.
+A revision gets a new record and a `supersedes` pointer to an earlier `brain/follow-through/` record only. Preserve the earlier body.
 Use this frontmatter, then the six sections above:
 
 ```yaml
@@ -84,27 +84,8 @@ Keep all three verdict fields blank on new proposals. Never give your own verdic
 Without write authority, return the same reusable record in chat, with source excerpts and any supplied feedback.
 Ask the person to carry that record into the next paste. Do not create company files on the chat-only route.
 
-## 4. Record feedback
-
-Accept a verdict only from a person. Update only `status`, `approved_by`, `verdict_reason`, and `verdict_date` on the named Follow-through record.
-Use `approved`, `edited`, or `rejected`; record the person's words and identity. Ask for an unknown identity rather than guess.
-Append only dated, attributed human reports to the final `outcome_log`. Preserve the original proposal and earlier outcomes.
-A combined verdict and outcome update follows both limits. A revised draft requires a new proposal.
-For edits or rejections, reuse the seven-field format in `brain/corrections.md`, with one valid post-call rule ID.
-For paste use, the same format is:
-
-```text
-- <date> | <company> | decision: <record path or chat record ID> | wrong: <human correction> | source: <source and quote, or none> | applies when: <condition or this account only> | points at: <one valid rule ID>
-```
-
-Use the account stem or supplied company label. If the company or ID is unknown, hold the shared-log write and retain the correction in chat.
-In chat-only use, return the reusable verdict, seven-field correction, and outcome with the original proposal for the next paste.
-Three independent matching corrections require the same ID and condition, different companies, and separate proposal records.
-Propose the exact rule edit with the three citations; never count `this account only` corrections.
-Apply only the exact approved edit to that one rule. Return `Proposed rule edit: <ID>` or `Rule edit applied: <ID>` as applicable.
-
 ## Write boundary
 
-Write new Follow-through records, their four verdict fields, final outcome appends, and seven-field corrections only with privacy and authority confirmed.
-With the same privacy checks, an explicitly approved exact rule edit may change that one rule only.
-Preserve account-handoff records, signal selection, and the act-now budget.
+With privacy and authority confirmed, write only new Follow-through proposal records under `brain/follow-through/`.
+Verdict updates, `outcome_log` appends, corrections, and rule-edit proposals belong to `verdict-and-corrections`.
+Never write to `brain/decisions/`, `brain/plays.md`, `brain/post-call-rules.md`, or any other policy file.

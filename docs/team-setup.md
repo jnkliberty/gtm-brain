@@ -12,13 +12,13 @@ The [deployment worksheet](./deployment-plan-template.md) records proposals. It 
 
 All prompts below draft in chat. On your explicit request, the agent may save a new dated worksheet under `brain/setup/`. Use a unique filename such as `YYYY-MM-DD-team-deployment.md`. If it exists, stop and choose another name; never overwrite a worksheet. Save instruction drafts inside that worksheet, not in active instruction files. Leave unanswered items as `GAP: <question or missing source>`.
 
-The existing [brain-setup skill](../skills/brain-setup/SKILL.md) keeps its interview, fixed rule IDs, record handling, and exact-text approval boundary. This guide adds no skill mode. Approval of a worksheet does not approve changes to policy files or live systems.
+The existing [brain-setup skill](../skills/brain-setup/SKILL.md) keeps its interview, schema-driven preservation of fixed rule IDs, record handling, and proposal-only boundary under `brain/setup/`. This guide adds no skill mode. Neither a worksheet nor a setup record edits active policy files or live systems directly.
 
 ## 1. Gather approved business definitions
 
 Identify who owns customer criteria, stages, plays, and source authority. Gather links to reviewed definitions and record their approver and review date. Separate approved definitions from examples and unresolved answers.
 
-Use the existing brain-setup interview when those four policy files need your team's answers. It writes each policy file only after approval of its exact text. Do not use a worksheet draft as that approval.
+Use the existing brain-setup interview when those four policy files need your team's answers. It writes each proposed file under `brain/setup/` for a person to approve and copy into `brain/` by hand. Do not use a worksheet draft as that approval.
 
 ```text
 Read docs/team-setup.md and start step 1. Confirm this is a private copy before asking for company data. Ask one question at a time. Draft in chat only; do not write files or change any system.

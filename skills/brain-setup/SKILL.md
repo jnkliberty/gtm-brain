@@ -1,12 +1,12 @@
 ---
 name: brain-setup
-description: "Use when a team adopts this brain and needs its own ICP, stages, plays, and source map in place of the invented examples. Interviews the team one file at a time, then proposes brain/icp.md, brain/stages.md, brain/plays.md, and brain/sources.md in the team's words for a person to approve. Also use to redo one of those files when the team's process changes."
+description: "Use when a team adopts this brain and needs its own ICP, stages, plays, and source map in place of the invented examples. Interviews the team one file at a time, then writes proposed brain/icp.md, brain/stages.md, brain/plays.md, and brain/sources.md drafts into brain/setup/ for a person to approve and apply. Also use to redo one of those files when the team's process changes."
 license: MIT
 ---
 
 # Brain setup
 
-Replaces the invented examples in the four policy files with the team's own policy. The skill owns the interview and the file structure. The team owns every value. The other skills find their rules by ID and heading, so the structure stays and the content changes.
+Replaces the invented examples in the four core policy files by proposing the team's own policy drafts under `brain/setup/`. The skill owns the interview and proposal record. The team owns every value and applies approved drafts to `brain/` by hand.
 
 ## The team's words
 
@@ -17,15 +17,17 @@ Replaces the invented examples in the four policy files with the team's own poli
 - An **unanswered** question is a gap, including one the person declines or leaves open: record it as `unanswered`. The proposed file holds `GAP: <question ID>` where the value would go. An example value never fills a gap.
 - A value from anywhere else (the example files, a website, a guess) is not the team's words.
 
-## What stays fixed
+## Schema-driven preservation
 
-The other skills depend on these. Keep them exactly; the team changes only what they hold.
+Before drafting any file, read the current version of that file in `brain/` and preserve every existing YAML `description:` header, section heading, fixed rule ID, and required table row from the current file:
 
-- `brain/icp.md`: one line per in or out criterion, and the target range as two numbers.
-- `brain/stages.md`: the four handoff rules, in this order, with these IDs and decisions: `rule-skip` (skip), `rule-route-to-owner` (route to owner), `rule-act-now` (act now), `rule-nurture` (nurture). `rule-skip` and `rule-nurture` keep their conditions as written. `rule-act-now` always keeps three conditions: the signal's `relevanceVerdict` is `relevant`, the current signal matches one play's trigger in `brain/plays.md`, and the handoff budget has room. The Handoff budget section and `rule-handoff-budget` stay; the team sets the number (`q-budget`). The team sets the stage names (`q-stages`), the conditions of `rule-route-to-owner` (`q-sales-owned`), and the other conditions of `rule-act-now` (`q-act-now`).
-- `brain/plays.md`: each play is a `##` heading that is its ID (lowercase words joined by hyphens) with **Trigger**, **Angle**, and **Offer** bullets, most important first. The six draft rule IDs stay: `draft-length`, `draft-unique-fact`, `draft-ask`, `draft-public-only`, `draft-plain`, `draft-recipient`.
-- `brain/sources.md`: the sections Surfaces, Where to look, and Conflict order. The six source rules stay as written, in order. The search rows in Where to look (buyer questions, company facts, proof points, competitor facts, reviews, AI answers, site traffic, deals with source fields) stay; the team sets their owners, systems, and day counts through `q-owners`, `q-fresh`, `q-search-data`, and `q-engines`.
-- `q-brand-facts` fills no row in `brain/sources.md`. Record its answer word for word under Answers and list `brain/search/brand-facts.md` among the follow-ups. The skill never writes that file; the person edits it.
+- `brain/icp.md`: keep one line per in or out criterion and the target range as two numbers.
+- `brain/stages.md`: keep the four handoff rule IDs in order (`rule-skip`, `rule-route-to-owner`, `rule-act-now`, `rule-nurture`), `rule-handoff-contract`, and `rule-handoff-budget`. `rule-act-now` keeps its three core conditions (`relevanceVerdict` is `relevant`, trigger match in `brain/plays.md`, budget room); the team sets stage names (`q-stages`), sales-owned stages (`q-sales-owned`), signal strength/timing (`q-act-now`), and the weekly budget number (`q-budget`).
+- `brain/plays.md`: keep each play as a `##` lowercase-hyphenated ID heading with **Trigger**, **Angle**, and **Offer** bullets, most important first, and preserve every draft rule ID currently defined in `brain/plays.md` (`draft-length`, `draft-unique-fact`, `draft-ask`, `draft-public-only`, `draft-plain`, `draft-recipient`).
+- `brain/sources.md`: keep the `Surfaces`, `Where to look`, and `Conflict order` sections, all six conflict rule IDs in order, and **every existing row** in `Where to look` (CRM, touches, suppression, move evidence, call notes, post-call rules, readbacks, and search rows). The team sets systems, owners, export dates, and freshness limits; any row the team does not change stays as written (`keep`).
+- `q-brand-facts` fills no row in `brain/sources.md`. Record its answer word for word under Answers and list `brain/search/brand-facts.md` among the follow-ups.
+
+Always list the remaining domain policy files under Follow-ups when a full setup runs so the team knows which extra policy files still hold starter examples: `brain/tiers.md`, `brain/field-rules.md`, `brain/contact-rules.md`, `brain/touch-rules.md`, `brain/call-rules.md`, `brain/post-call-rules.md`, `brain/readback-rules.md`, `brain/runbook.md`, `brain/voice.md`, `brain/search/writing-rules.md`, and `brain/search/question-rules.md`.
 
 ## Questions
 
@@ -57,14 +59,14 @@ Ask one question at a time. When it helps, show what the current file says as an
 
 ## Steps
 
-1. **Read.** Read the four files and `brain/corrections.md`. When the person asks to redo one file, start a new record at `brain/setup/<today's date>-<that file's name without .md>.md` that lists only that file, with no heading for the other three. Otherwise, when an earlier record still lists a file as `not started` or `proposed`, continue that record. Otherwise, start a new record at `brain/setup/<today's date>-setup.md` that lists all four files. Use the format below. A setup record is never overwritten: when the name is taken, stop and tell the person. The step is done when the record lists each file in scope with its status.
+1. **Read.** Read the four target policy files and `brain/corrections.md`. When the person asks to redo one file, start a new record at `brain/setup/<today's date>-<that file's name without .md>.md` that lists only that file, with no heading for the other three. Otherwise, when an earlier record still lists a file as `not started` or `proposed`, continue that record. Otherwise, start a new record at `brain/setup/<today's date>-setup.md` that lists all four files. Use the format below. A setup record is never overwritten: when the name is taken, stop and tell the person. The step is done when the record lists each file in scope with its status.
 2. **Interview one file.** Take the next file in the record that is `not started` or `proposed`, in the order icp, stages, plays, sources. Approved and rejected files are done. A `proposed` file already has its answers: go to step 3 and show the proposal again. Otherwise ask its questions and record each answer. The step is done when every question for that file has an answer, `keep`, or `unanswered`.
-3. **Propose that file.** Write the full proposed text under the file's heading in the record, with `status: proposed`. In `brain/sources.md`, a row the person answered gets today's date under "Last checked". Under the proposal, list follow-ups: each line in another `brain/` file or skill that names a stage, play ID, or system the proposal removes or renames, each line of `brain/corrections.md` that points at a removed ID, and, when `brain/icp.md` changes, each ICP line in `brain/accounts/` for the person to recheck. Show the person the proposed text and the follow-ups. The step is done when every value restates an answer, comes from a kept part, is a fixed item, or is a `GAP:` line.
-4. **Write on yes.** When the person says yes to that exact text, write it to the file and set its status to `approved` with the date. When they give a change, record it as a new answer and return to step 3. When they say no, set `rejected` and leave the file as it was. Then return to step 2 for the next file. The run is done when every file in the record is approved or rejected, or the person stops; the record shows where to pick up.
+3. **Propose that file.** Write the full proposed text under the file's heading in the record, with `status: proposed`, preserving every fixed heading, rule ID, and table row read from the current file. In `brain/sources.md`, a row the person answered gets today's date under "Last checked". Under the proposal, list follow-ups: each line in another `brain/` file or skill that names a stage, play ID, or system the proposal removes or renames, each line of `brain/corrections.md` that points at a removed ID, any ICP line in `brain/accounts/` to recheck when `brain/icp.md` changes, and (on full setup) the remaining starter policy files to review next. Show the person the proposed text and the follow-ups. The step is done when every value restates an answer, comes from a kept part, is a fixed item, or is a `GAP:` line.
+4. **Record approval status (proposal-only).** When the person says yes to a proposed file's exact text, set that section's status in the setup record to `approved <YYYY-MM-DD>` and tell the person the exact target path to copy the approved text into by hand. Never overwrite `brain/icp.md`, `brain/stages.md`, `brain/plays.md`, or `brain/sources.md` directly. When they give a change, record it as a new answer and return to step 3. When they say no, set `rejected <YYYY-MM-DD>` and leave the target file untouched. Then return to step 2 for the next file.
 
 ## Write boundary
 
-The skill writes files in `brain/setup/` and, only after a yes to the exact text, the four files above. The person makes the follow-up edits. Sample records (the Northwind account, its signal, the CRM export) stay until the person replaces them.
+This skill writes ONLY new or updated proposal records under `brain/setup/`. It never writes to `brain/icp.md`, `brain/stages.md`, `brain/plays.md`, `brain/sources.md`, or any other active policy file. A person copies approved text into the active policy files and makes follow-up edits by hand. Sample records (the Northwind account, its signal, the CRM export) stay until the person replaces them.
 
 ## Setup record format
 

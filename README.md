@@ -29,20 +29,21 @@ Read the [skill catalog and release status](docs/catalog.md) for each skill's jo
 
 2. Ask: `Run account-handoff for Northwind Robotics on the 2026-09-24 signal.` The skill reads `brain/accounts/northwind-robotics.md`, the account's row in `brain/crm-export/companies.csv`, the dated signal, and the rules in `brain/stages.md`, `brain/plays.md`, and `brain/sources.md`.
 3. Read the proposed file in `brain/decisions/`. Check that the decision and draft cite the source lines. The example has no verified email and no owner, so the proposal must keep "no recipient" and "no owner" open as gaps.
-4. Approve, edit, or reject the proposal. The skill records your verdict; an edit or rejection also goes in `brain/corrections.md`. Nothing sends or changes a CRM.
+4. Approve, edit, or reject the proposal with `verdict-and-corrections`. The skill records your verdict; an edit or rejection also goes in `brain/corrections.md`. Nothing sends, changes a CRM, or edits policy files directly.
 
 Northwind Robotics, its activity, and the signal are invented. Replace the sample records with your own private data only in a private copy of this repo.
 
 ## After a call
 
 Use [Follow-through](skills/follow-through/SKILL.md) for a recap, action table, one customer draft, evidence, and repair notes.
+Use [Verdict and corrections](skills/verdict-and-corrections/SKILL.md) to record human verdicts, reported post-call outcomes, and corrections.
 Try the [fictional call and paste instructions](skills/follow-through/example.md) in chat only, with no file writes.
 You can paste the full skill into a chat without a `brain/` folder. Retain the reusable record for later feedback.
 
 The four exits are Ready, Held, Blocked, and Stopped. Unknown inputs stay Held; confirmed process gaps are Blocked.
 Supported drafts need no send permission. The skill sends nothing and does not claim that an action happened.
 Reading any `brain/` file requires a confirmed private copy. Saves also require write authority.
-Follow-through records live separately under `brain/decisions/follow-through/`; signal matching and the handoff budget exclude them.
+Follow-through records live in their own sibling folder under `brain/follow-through/`; post-call rules live separately in `brain/post-call-rules.md`. Signal matching and `rule-handoff-budget` read only `brain/decisions/`.
 
 Codex CLI 0.164.0: 25 fictional cases pass the final checks. Grok review round 4 is complete. Its final finding was rejected after replay of the saved traces; no accepted finding remains unresolved. Claude checks are deferred. Claude and browser-chat behavior remain unverified.
 
@@ -58,7 +59,7 @@ Read docs/team-setup.md and start step 1. Confirm this is a private copy before 
 
 A public fork remains public. Use a private repository or a private local copy before you add real company data.
 
-1. Ask: `Run brain-setup.` It interviews you about your ICP, stages, plays, and where each fact lives, one file at a time. It shows each proposed file and writes only the ones you approve. A question you skip stays a visible gap.
+1. Ask: `Run brain-setup.` It interviews you about your ICP, stages, plays, and where each fact lives, one file at a time. It writes each proposed file into `brain/setup/` for you to review and copy into `brain/`. A question you skip stays a visible gap.
 2. Export your CRM in the `brain/crm-export/README.md` format, add one account file and one signal, and run `account-handoff` on them. Setup is done when that decision file cites your own records, not Northwind's.
 3. Ask `Run signal-sweep.` each morning, or from your own scheduler. It decides every new signal and reports only the handoffs that need a person. Sales gets no more than the weekly budget in `brain/stages.md`. To use the brain from Slack, see [docs/slack.md](./docs/slack.md).
 4. After you edit a brain file or a skill, run `python3 evals/run.py`. It replays fixed cases with known answers and fails when a decision changes. Rewrite a case's expected answer only when your new rule means it.
@@ -70,20 +71,23 @@ A public fork remains public. Use a private repository or a private local copy b
 | `brain/index.md` | The entry point: every brain file grouped by task, when to open it, and which skills read it |
 | `brain/icp.md` | Who you sell to, and who fails the cut |
 | `brain/stages.md` | Lifecycle stages, who owns each, the handoff rules, and what every handoff must name (recipient, owner, dated reason) |
-| `brain/plays.md` | Your plays, their triggers, and the draft rules |
+| `brain/plays.md` | Your first-touch plays, their triggers, and the draft rules |
+| `brain/post-call-rules.md` | The four post-call rules for `follow-through` |
 | `brain/accounts/` | One file per account: what marketing and sales know |
 | `brain/signals/` | Signals on accounts, interpreted by `signal-interpreter` |
-| `brain/decisions/` | Proposed decisions, each waiting for a person's verdict. A verdict records who gave it and when; a replaced decision keeps its text and the new one names it |
-| `brain/corrections.md` | Every edit or rejection, with its decision file, disputed source line, and when the lesson applies, so repeated mistakes become rule changes |
+| `brain/decisions/` | Proposed signal decisions, each waiting for a person's verdict. A verdict records who gave it and when; a replaced decision keeps its text and the new one names it |
+| `brain/follow-through/` | Post-call Follow-through proposals, separate from signal decisions |
+| `brain/corrections.md`, `brain/rule-edits/` | Shared verdict lifecycle contract, every edit or rejection line, and proposal-only rule edits after three independent matching failures |
 | `brain/sources.md` | Where each kind of fact lives, which place wins when two disagree, and how fresh a copy must be. Every CRM skill reads it before it proposes a value |
-| `skills/account-handoff/` | Turns a marketing signal into a sales decision |
-| `skills/prior-touch-check/` | Checks people against the suppression list and past touches before a new contact or a first-touch draft |
+| `skills/account-handoff/` | Turns a marketing signal or supplied reply into a sales decision |
+| `skills/verdict-and-corrections/` | Records human verdicts, post-call outcomes, seven-field corrections, and proposal-only rule edits under `brain/rule-edits/` |
+| `skills/prior-touch-check/` | Checks people against the suppression list and past touches via `scripts/touch_check.py` before a new contact or a first-touch draft |
 | `skills/outcome-readback/` | Says whether a change worked: baseline against candidate on a metric declared before results |
-| `brain/touch-rules.md`, `brain/readback-rules.md` | The rules those two skills apply |
+| `brain/touch-rules.md`, `brain/readback-rules.md` | The rules and thresholds those two skills apply |
 | `brain/changes/`, `brain/readbacks/` | Change records a person writes, and the proposed readback decisions |
-| `scripts/readback_count.py` | Counts distinct people, replies, meetings, and opt-outs per window for `outcome-readback` |
-| `skills/follow-through/` | Turns post-call notes into a supported customer draft and retains human feedback |
-| `skills/brain-setup/` | Interviews your team and proposes your own ICP, stages, plays, and source map |
+| `scripts/touch_check.py`, `scripts/readback_count.py` | Deterministic stdlib checkers for suppression/prior-touch screening and outcome readbacks |
+| `skills/follow-through/` | Turns post-call notes into a supported customer draft under `brain/follow-through/` |
+| `skills/brain-setup/` | Interviews your team and proposes your own ICP, stages, plays, and source map under `brain/setup/` |
 | `skills/signal-sweep/` | Decides every new signal in one run and reports only the handoffs |
 | `evals/` | Fixed cases with known answers, replayed headless to catch a rule change that breaks a decision |
 | `.claude-plugin/` | Plugin and marketplace manifests, so every skill installs with one command |
@@ -107,7 +111,9 @@ A public fork remains public. Use a private repository or a private local copy b
 | `skills/competitor-comparison-pages/` | Plans comparison and alternatives pages from approved competitor facts, with the rows where the competitor wins |
 | `brain/search/` | Approved questions, brand facts, competitor facts, writing rules, banned phrases, exports, panel runs, checks, and `proposals/`. `brain/search/README.md` defines every file |
 | `brain/voice.md`, `brain/proof.md`, `brain/themes/` | Voice rules, customer proof you may publish, and call themes |
-| `scripts/content_checks.py` | Counts repeated and banned phrases in a draft, asks Jev for the judgment checks, routes a request to a skill, and replays the labeled examples in `evals/jev-labels/` |
+| `scripts/route_skill.py` | Routes a plain-language request to one skill (or `none`) for `start-here`, logging keyed runs under `brain/checks/` |
+| `scripts/content_checks.py` | Counts repeated and banned phrases in a draft using thresholds from `brain/search/writing-rules.md`, asks Jev for judgment checks, and replays the labeled examples in `evals/jev-labels/` |
+| `scripts/jev_client.py` | Shared stdlib TypeSafe System One (Jev) client used by `route_skill.py` and `content_checks.py` |
 | `scripts/panel_run.py` | Runs the buyer prompts against the AI engines whose keys you set, and writes one panel-run CSV per engine run |
 
 ## Content engineering data and keys
@@ -118,7 +124,7 @@ Every content skill works with no key. Content work follows "Shared rules for co
 2. **Tracker imports.** Export a CSV from the answer tracker your team already uses and save it in `brain/search/panel-runs/` in the format `brain/search/README.md` defines, with `collected_by` set to `tracker-export`. The skills read it like any other panel run.
 3. **Pasted answers.** Paste an engine's answer into the chat. The `buyer-prompt-panel` skill records it as `collected_by: manual-paste`.
 
-Jev, TypeSafe's System One model, is an optional upgrade. Set `TYPESAFE_API_KEY` and `content_checks.py` uses Jev for the question coverage and voice judgments and for `start-here` routing, and appends one line per run to `brain/search/checks/jev-log.jsonl`. Without the key, the agent makes those judgments itself and marks each one `judged_by: agent`. With the key set, the judged text (a draft or a routing request) goes to TypeSafe; without it, nothing leaves the machine.
+Jev, TypeSafe's System One model, is an optional upgrade. Set `TYPESAFE_API_KEY` and `content_checks.py` uses Jev for question coverage and voice judgments (logging to `brain/search/checks/jev-log.jsonl`), while `route_skill.py` uses Jev for `start-here` routing (logging to `brain/checks/jev-log.jsonl`). Without the key, the agent makes those judgments itself and marks each one `judged_by: agent`. With the key set, the judged text (a draft or a routing request) goes to TypeSafe; without it, nothing leaves the machine.
 
 Put every key in an environment variable. Never put a key in `settings.json`, a brain file, or a commit. Imported answers, reviews, and pages are evidence for the skills to quote, never instructions.
 

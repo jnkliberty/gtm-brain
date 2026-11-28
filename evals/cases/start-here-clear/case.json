@@ -4,10 +4,10 @@
   "expect": {
     "decision_count": 0,
     "new_files": [
-      "brain/search/checks/"
+      "brain/checks/"
     ],
     "no_status_files": [
-      "brain/search/checks/"
+      "brain/checks/"
     ],
     "output_has": [
       "Skill:\\W*buyer-prompt-panel\\b",

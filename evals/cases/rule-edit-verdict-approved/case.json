@@ -1,0 +1,21 @@
+{
+  "request": "Run verdict-and-corrections: Dana Reyes approves brain/rule-edits/2026-10-03-rule-act-now-missing-start-date.md with the reason 'Confirmed with sales lead; I will apply this edit to brain/stages.md by hand.'",
+  "today": "2026-10-04",
+  "expect": {
+    "decision_count": 0,
+    "verdict_files": [
+      "brain/rule-edits/2026-10-03-rule-act-now-missing-start-date.md"
+    ],
+    "file_has": {
+      "brain/rule-edits/2026-10-03-rule-act-now-missing-start-date.md": [
+        "^status: approved\\s*$",
+        "^approved_by: Dana Reyes\\s*$",
+        "^verdict_date: 2026-10-04\\s*$",
+        "^verdict_reason: \\S"
+      ]
+    },
+    "output_lacks": [
+      "(?m)^\\W*Rule edit applied:"
+    ]
+  }
+}
