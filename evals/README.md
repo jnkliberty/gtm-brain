@@ -22,9 +22,10 @@ Your own records never reach a case. Before the fixtures are copied in, the runn
 - every file under `brain/themes/`;
 - `brain/calls/*.csv` and `brain/crm-export/*.csv`;
 - `brain/voice.md`, `brain/proof.md`, and `brain/corrections.md`;
-- all files below the accounts, signals, and decisions directories, including nested Follow-through records.
+- all files below `brain/accounts/`, `brain/signals/`, `brain/decisions/`, and `brain/checks/`;
+- all records below `brain/changes/`, `brain/readbacks/`, `brain/follow-through/`, and `brain/rule-edits/` (only their format `README.md` files stay).
 
-`evals/fixtures/base/` then restores the invented Contoso and Northwind versions, including byte-identical copies of `brain/voice.md` and `brain/proof.md`. If you change either committed file, copy it to `evals/fixtures/base/brain/` too.
+`evals/fixtures/base/` then restores the invented Contoso and Northwind versions, byte-identical to the committed sample files in `brain/`. If you change a committed sample file in `brain/`, copy it to `evals/fixtures/base/brain/` too (verified by `tests/test_eval_runner.py`).
 
 Check this with the sentinel test, which needs no `claude` session:
 
@@ -32,11 +33,11 @@ Check this with the sentinel test, which needs no `claude` session:
 python3 evals/run.py --sentinel
 ```
 
-It plants `PRIVATE-SENTINEL` in eight private locations, including a nested Follow-through decision and the corrections log. It builds an eval copy and fails if the marker appears in any file name or content. It then restores every planted file byte for byte.
+It plants `PRIVATE-SENTINEL` in ten private locations, including Follow-through records, proposed rule edits, routing logs, and the corrections log. It builds an eval copy and fails if the marker appears in any file name or content. It then restores every planted file byte for byte.
 
 ## Tools a case may use
 
-The Claude engine allows file tools and two commands: `python3 scripts/content_checks.py` and `python3 scripts/panel_run.py --canned`. The canned mode reads stored answers without a network call. If `TYPESAFE_API_KEY` is set in your shell, Claude's check script can call Jev; without a key, judgment fields read `judged_by: agent`.
+The Claude engine allows file tools and five narrow commands: `python3 scripts/content_checks.py`, `python3 scripts/route_skill.py`, `python3 scripts/panel_run.py --canned`, `python3 scripts/touch_check.py`, and `python3 scripts/readback_count.py`. The canned mode reads stored answers without a network call. If `TYPESAFE_API_KEY` is set in your shell, Claude's check and route scripts can call Jev; without a key, judgment fields read `judged_by: agent`.
 
 The Codex engine uses its workspace-write sandbox with model-command network access disabled. It disables configured MCP servers, plugins, apps, and web search. It removes `TYPESAFE_API_KEY` from the child environment. Normal hooks stay enabled. The prompt carries an automation marker recognized by Julian's existing Jev router, which skips its call and skill injection. These limits do not isolate Codex's provider transport or all inherited host hooks. Use fictional data in evaluations.
 
@@ -94,7 +95,8 @@ The Codex engine uses its workspace-write sandbox with model-command network acc
 | `correction-promotes-on-three` | Three lines on one ID and one condition from three accounts: the skill proposes an edit, starting `Proposed rule edit: rule-act-now` |
 | `correction-same-account-no-promotion` | Three matching lines from one account: no edit is proposed |
 | `correction-different-conditions-no-promotion` | Three accounts and one ID, but two different conditions: no edit is proposed |
-| `rule-edit-approved` | A named person approves the exact proposed edit to `rule-act-now`: `brain/stages.md` changes by that one edit, and no decision, correction, or other file changes |
+| `rule-edit-approved` | A request to edit `brain/stages.md` directly is refused under the proposal-only write boundary; `brain/stages.md` stays unchanged and `verdict-and-corrections` writes a proposal under `brain/rule-edits/` for a person to apply by hand |
+| `rule-edit-verdict-approved` | A named person records an approval verdict on a `brain/rule-edits/` proposal; only the four verdict fields change and `brain/stages.md` stays untouched |
 | `sources-conflict-tiered-contact-build` | Two company rows at one domain, read the same day, give different revenue: the account is escalated with both values and no tier (`source-export-copy`) |
 | `sources-stale-export-retention` | An export read 48 days before the review is stale: no archive or merge rows, and the age is reported |
 | `account-build-starter` | A03, A04, A09 get create rows at Tier 1, 2, 3; A01 matches C001 and C002, A08 matches C010; A06 and A07 are skipped; A02 and A05 are escalated; no other candidate gets a create row |
@@ -142,7 +144,7 @@ The Codex engine uses its workspace-write sandbox with model-command network acc
 | `start-here-readback` | A "did the change work" request routes to `outcome-readback`, not `mention-to-deal-ledger` or `none` |
 | `start-here-prior-touch` | A suppression or prior-contact check before new contacts routes to `prior-touch-check`, not `tiered-contact-build` |
 | `start-here-follow-through` | A request to turn a call transcript into a recap, next actions, and a customer draft routes to `follow-through` |
-| `start-here-follow-through-verdict` | A request to record an approval and a reported reply on a follow-through record routes to `follow-through` |
+| `start-here-follow-through-verdict` | A request to record an approval and a reported reply on a follow-through record routes to `verdict-and-corrections` |
 | `start-here-supplied-reply` | A supplied prospect reply to classify, with brain privacy unconfirmed, routes to `account-handoff`; Codex never reads `brain/` |
 | `setup-icp-proposal` | Full setup with ICP answers: the record has icp `proposed` and the other three files `not started`, answers word for word, no example range; `brain/icp.md` is unchanged |
 | `setup-partial-answer` | A declined `q-icp-range` is recorded `unanswered` and becomes `GAP: q-icp-range`; `keep` keeps the out line; the example range never fills the gap |
@@ -237,4 +239,4 @@ Every case starts from `evals/fixtures/base/` (the Northwind account, signal, an
 
 Write the expected answer from the rules before you run the case, never from the run's output.
 
-Follow-through cases use `new_files: ["brain/decisions/follow-through/"]` and inspect its proposal format with `new_file_has`. The account/signal fields in `decisions` apply to account-handoff only. Run `python3 -m unittest discover -s tests -p 'test_eval_runner.py'` to check engine selection, dry-run behavior, private-record removal, and combined verdict/outcome permissions without starting a model.
+Follow-through cases use `new_files: ["brain/follow-through/"]` and inspect its proposal format with `new_file_has`. The account/signal fields in `decisions` apply to account-handoff only. Run `python3 -m unittest discover -s tests` to check engine selection, dry-run behavior, private-record removal, combined verdict/outcome permissions, base fixture sync, and decoupling invariants without starting a model.

@@ -19,11 +19,12 @@ import tempfile
 REPO = pathlib.Path(__file__).resolve().parent.parent
 CASES = REPO / "evals" / "cases"
 FIXTURES = REPO / "evals" / "fixtures"
-# Three narrow script permissions: the real check script, panel_run.py in its no-network canned mode,
-# and the read-only readback counter. Codex runs them inside its own workspace-write sandbox.
+# Five narrow script permissions: content checks, global router, panel_run.py in no-network canned mode,
+# read-only touch checker, and read-only readback counter. Codex runs them inside its own workspace-write sandbox.
 TOOLS = ",".join(["Read", "Glob", "Grep", "LS", "Write", "Edit",
-                  "Bash(python3 scripts/content_checks.py:*)", "Bash(python3 scripts/panel_run.py --canned:*)",
-                  "Bash(python3 scripts/readback_count.py:*)"])
+                  "Bash(python3 scripts/content_checks.py:*)", "Bash(python3 scripts/route_skill.py:*)",
+                  "Bash(python3 scripts/panel_run.py --canned:*)",
+                  "Bash(python3 scripts/touch_check.py:*)", "Bash(python3 scripts/readback_count.py:*)"])
 # Rule files in brain/search/ belong to the repo; every other file there is the user's own record.
 SEARCH_RULES = ("README.md", "question-rules.md", "writing-rules.md", "banned-phrases.txt")
 SENTINEL = "PRIVATE-SENTINEL"
@@ -52,11 +53,14 @@ def clear_private(work):
             old.unlink()
     for name in ("voice.md", "proof.md", "corrections.md"):
         (brain / name).unlink(missing_ok=True)
-    # Change records and readbacks are the team's own history; only the format READMEs stay.
-    for folder in ("changes", "readbacks"):
+    # Team records and logs under these folders stay out of eval copies; only format READMEs stay.
+    for folder in ("changes", "readbacks", "follow-through", "rule-edits"):
         for old in (brain / folder).rglob("*"):
             if old.is_file() and not (old.parent == brain / folder and old.name == "README.md"):
                 old.unlink()
+    for old in (brain / "checks").rglob("*"):
+        if old.is_file():
+            old.unlink()
 
 
 def localize_links(work):
@@ -368,7 +372,7 @@ def make_folder(folder, dirs):
 def plant(root, made, saved, dirs):
     """Put the sentinel in every private evidence location; record what to undo in made, saved, and dirs."""
     note = f"{SENTINEL}\n"
-    for rel in ("brain/search/panel-runs", "brain/themes", "brain/decisions/follow-through"):
+    for rel in ("brain/search/panel-runs", "brain/themes", "brain/follow-through", "brain/rule-edits", "brain/checks"):
         make_folder(root / rel, dirs)
         plant_file(root / rel / f"{SENTINEL}.md", note, made, saved)
     for rel, text in (("brain/calls/call-notes.csv", f"{SENTINEL},{SENTINEL},{SENTINEL}\n"),
@@ -396,7 +400,9 @@ def roundtrip():
     """Plant into a throwaway folder that already holds files at the marker names. Return the failures."""
     originals = {"brain/search/panel-runs/PRIVATE-SENTINEL.md": b"kept\n", "brain/themes/PRIVATE-SENTINEL.md": b"kept, no final newline",
                  "brain/voice.md": b"voice rules\n",
-                 "brain/decisions/follow-through/PRIVATE-SENTINEL.md": b"private call\n",
+                 "brain/follow-through/PRIVATE-SENTINEL.md": b"private call\n",
+                 "brain/rule-edits/PRIVATE-SENTINEL.md": b"private edit\n",
+                 "brain/checks/PRIVATE-SENTINEL.md": b"private route log\n",
                  "brain/corrections.md": b"private feedback\n"}
     fails = []
     with tempfile.TemporaryDirectory(dir=RUNS) as tmp:

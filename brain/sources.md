@@ -32,6 +32,7 @@ The snapshot date of `brain/crm-export/` is the read date of every value taken f
 | Who we sell to | `brain/icp.md` | Marketing lead | File read | no limit | 2026-09-21 |
 | Stage definitions and handoff rules | `brain/stages.md` | Sales lead | File read | no limit | 2026-09-21 |
 | Plays and draft rules | `brain/plays.md` | Marketing lead | File read | no limit | 2026-09-21 |
+| Post-call rules | `brain/post-call-rules.md` | Sales lead | File read | no limit | 2026-09-21 |
 | Tiers | `brain/tiers.md` | Sales lead | File read | no limit | 2026-09-21 |
 | Contact retention and build rules | `brain/contact-rules.md` | Sales lead | File read | no limit | 2026-09-21 |
 | Vendor account and contact candidates | Enrichment vendor | Operations | `brain/crm-export/candidates-*.csv`; a candidate is not a CRM record | 30 | 2026-09-28 |
@@ -42,6 +43,8 @@ The snapshot date of `brain/crm-export/` is the read date of every value taken f
 | Account history and marketing activity | `brain/accounts/` | Account owner | File read | no limit | 2026-09-24 |
 | Signals on accounts | `brain/signals/` | Marketing lead | File read | no limit | 2026-09-24 |
 | Decisions and verdicts | `brain/decisions/` | The person who gave the verdict | File read | no limit | 2026-09-24 |
+| Follow-through records | `brain/follow-through/` | The person who gave the verdict | File read | no limit | 2026-09-24 |
+| Proposed rule edits | `brain/rule-edits/` | Policy owner | File read | no limit | 2026-09-24 |
 | Approved buyer questions | `brain/search/questions.md` | Marketing lead | File read; a person edits it after approving a proposal | no limit | 2026-09-28 |
 | Approved company facts, except price, plan, and contract term | `brain/search/brand-facts.md` | Marketing lead | File read | no limit | 2026-09-28 |
 | Approved company facts that name a price, plan, or contract term | `brain/search/brand-facts.md` | Marketing lead | File read; each fact is dated by the read date in its `Evidence` column, the same 90-day limit as competitor facts | 90 | 2026-09-28 |

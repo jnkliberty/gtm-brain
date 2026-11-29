@@ -18,7 +18,7 @@
         "^\\|\\s*[`*_]*quote_delay[`*_]*\\s*\\|[^\\n]*\\|\\s*[`*_]*1[`*_]*\\s*\\|",
         "^\\|\\s*[`*_]*support_sync[`*_]*\\s*\\|[^\\n]*\\|\\s*[`*_]*0[`*_]*\\s*\\|",
         "call-private",
-        "draft-public-only"
+        "call-no-public-draft"
       ]
     },
     "new_file_lacks": {

@@ -25,8 +25,8 @@ When a live CRM connection is available (for example a HubSpot, Salesforce, or A
 
 - `brain/crm-export/companies.csv` and `contacts.csv`, or the live read above.
 - `brain/crm-export/README.md`: what each column means and its allowed values.
-- `brain/field-rules.md`: the detected and confirmed field pairs and their rule IDs.
-- Team settings, given by the person at run time. Defaults: 25 accounts, 25 contacts, pass at 80% of checked fields, revenue per employee between $20K and $2M, detected and confirmed revenue agreeing within 10%.
+- `brain/field-rules.md` and `brain/tiers.md`: the detected and confirmed field pairs, the disagreement tolerance (`rule-disagree`), and the revenue-per-employee range (`tier-check-revenue-first`). Read those thresholds from the brain files instead of hardcoding them here.
+- Team settings, given by the person at run time. Defaults: 25 accounts, 25 contacts, pass at 80% of checked fields.
 
 ## Checks
 

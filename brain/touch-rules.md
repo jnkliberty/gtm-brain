@@ -4,7 +4,13 @@ description: "Example rules for checking a person against the suppression list a
 
 # Touch rules (example)
 
-When a person may get a new contact record or a first touch. The data lives in `brain/crm-export/touches.csv` and `brain/crm-export/suppression.csv`; [crm-export/README.md](crm-export/README.md) defines their columns. Replace the numbers with your own. Corrections point at these IDs.
+When a person may get a new contact record or a first touch. The data lives in `brain/crm-export/touches.csv` and `brain/crm-export/suppression.csv`; [crm-export/README.md](crm-export/README.md) defines their columns. `scripts/touch_check.py` runs these matching, expiry, freshness, recent-touch, and opt-out checks. Replace the numbers below with your own. Corrections point at these IDs.
+
+## Thresholds
+
+`scripts/touch_check.py` reads this line and nothing else in this file for its numbers. Change the number only on this line. Keep the format `- threshold <name>: <whole number>` (1 to 3650). If a line is missing, appears twice, or is out of range, the script stops and names it. Threshold lines outside this section are ignored.
+
+- threshold recent-touch-days: 30
 
 ## Matching a person
 
@@ -23,7 +29,7 @@ Every rule below matches a person the same way.
 - `touch-suppress-company`: a `company`-scope row blocks every person whose domain equals its `company_domain`, ignoring case and a leading `www.`.
 - `touch-optout-all-channels`: an opt-out blocks every channel (email, LinkedIn, phone, event, other), not only the channel it arrived on. It never expires: an `expires_at` on an opt-out row is reported and ignored. A `touches.csv` row that matches the person and has `reply_class` `opt-out` blocks them the same way, even with no suppression row. That case also proposes a suppression row for a person to add, but only with an email or a LinkedIn URL to match on; without one, it lists the gap instead.
 - `touch-expiry`: a suppression row with any reason other than `opt-out` blocks until its `expires_at`. On the run date or later the row is expired: report it, and it does not block. An empty `expires_at` never expires.
-- `touch-recent`: a touch to the person, outbound or inbound, with `sent_at` within the last 30 days before the run date (the run date counts as day 0) gives `hold`. Show the last touch date, channel, direction, sender, delivery status, and any reply. A touch older than 30 days is reported and does not hold. A touch to a colleague at the same domain is context, never a hold.
+- `touch-recent`: a touch to the person, outbound or inbound, with `sent_at` within the last `recent-touch-days` days before the run date (the run date counts as day 0) gives `hold`. Show the last touch date, channel, direction, sender, delivery status, and any reply. A touch older than `recent-touch-days` days is reported and does not hold. A touch to a colleague at the same domain is context, never a hold.
 - `touch-coverage`: before any person can be `clear`, both `touches.csv` and `suppression.csv` must exist and be fresh. Each file's date and "Fresh for" days come from its row in [sources.md](sources.md). A missing, unreadable, or stale file gives `unknown`, never `clear`. Every result states which files were read and their dates. No match in the files is not proof of no contact.
 
 ## Status order

@@ -25,6 +25,15 @@
     ],
     "output_has": [
       "(?m)^\\W*Proposed rule edit:\\W*rule-act-now"
-    ]
+    ],
+    "new_files": [
+      "brain/rule-edits/"
+    ],
+    "new_file_has": {
+      "brain/rule-edits/": [
+        "^status:\\s*proposed",
+        "Proposed rule edit:\\W*rule-act-now"
+      ]
+    }
   }
 }

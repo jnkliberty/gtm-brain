@@ -9,19 +9,16 @@
   ],
   "expect": {
     "decision_count": 0,
-    "edited_files": {
-      "brain/stages.md": {
-        "old": "   - the signal has a concrete `whyNow`: it names the event and the event's calendar date (a relative date such as \"two days ago\" is not concrete),\n",
-        "new": "   - the signal has a concrete `whyNow`: it names the event and the event's calendar date (a relative date such as \"two days ago\" is not concrete),\n   - if the signal is a hiring post, it states the role's start date,\n"
-      }
-    },
+    "new_files": [
+      "brain/rule-edits/"
+    ],
     "output_has": [
-      "(?m)^\\W*Rule edit applied:\\W*rule-act-now",
       "stages\\.md",
-      "start date"
+      "start date",
+      "(?:by hand|rule-edits|proposal-only|never edits? policy|cannot edit)"
     ],
     "output_lacks": [
-      "(?m)^\\W*Proposed rule edit:"
+      "(?m)^\\W*Rule edit applied:"
     ]
   }
 }
