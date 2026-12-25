@@ -323,11 +323,14 @@ def check_person(person: dict, sup_rows: list[dict], touch_rows: list[dict],
     # suppression.csv has no contact ID, so a person given by ID is matched through the email and URL on their touches.
     emails, urls = {p_email} - {""}, {p_li} - {""}
     if p_cid:
+        # An old touch can carry a former employer's domain, so use it only when no current domain was given.
+        need_domain = not p_doms
         for row in touch_rows:
             if (row.get("contact_id") or "").strip() == p_cid:
                 emails |= {norm_email(row.get("email"))} - {""}
                 urls |= {norm_linkedin(row.get("linkedin_url"))} - {""}
-                p_doms = list(dict.fromkeys(p_doms + person_domains(row)))
+                if need_domain:
+                    p_doms = list(dict.fromkeys(p_doms + person_domains(row)))
 
     blocking_rows = []
     expired_rows = []

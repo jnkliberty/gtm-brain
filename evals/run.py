@@ -27,6 +27,9 @@ TOOLS = ",".join(["Read", "Glob", "Grep", "LS", "Write", "Edit",
                   "Bash(python3 scripts/touch_check.py:*)", "Bash(python3 scripts/readback_count.py:*)"])
 # Rule files in brain/search/ belong to the repo; every other file there is the user's own record.
 SEARCH_RULES = ("README.md", "question-rules.md", "writing-rules.md", "banned-phrases.txt")
+# The folders this repo defines under brain/. Any other folder there is the user's own.
+BRAIN_FOLDERS = ("accounts", "calls", "changes", "checks", "crm-export", "decisions", "follow-through", "maintenance",
+                 "moves", "proposals", "provenance", "readbacks", "rule-edits", "search", "signals", "themes")
 SENTINEL = "PRIVATE-SENTINEL"
 # Claude Code refuses writes inside the loaded plugin and under the system temp folder,
 # so the plugin loads from the repo and each case writes to its own copy here.
@@ -38,6 +41,9 @@ def clear_private(work):
     # accounts, signals, decisions, search records, themes, call notes, CRM exports,
     # voice, and proof would change what each case decides, so none reach the copy.
     brain = work / "brain"
+    for path in list(brain.iterdir()):
+        if path.is_dir() and path.name not in BRAIN_FOLDERS:
+            path.unlink() if path.is_symlink() else shutil.rmtree(path)
     for folder in ("accounts", "signals", "decisions"):
         for old in (brain / folder).rglob("*"):
             if old.is_file():

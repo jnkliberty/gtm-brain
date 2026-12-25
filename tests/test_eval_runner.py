@@ -49,6 +49,7 @@ class EvaluationBoundaryTests(unittest.TestCase):
                 "brain/proposals/2026-12-01-account-build-x.md",
                 "brain/calls/raw.txt",
                 "brain/proposals/Acme-Deal/notes.md",
+                "brain/Beta-Deal/notes.md",
                 "brain/moves/evidence.md",
                 "brain/provenance/review.md",
             )
@@ -62,6 +63,7 @@ class EvaluationBoundaryTests(unittest.TestCase):
             for rel in kept:
                 self.assertTrue((root / rel).exists(), rel)
             self.assertFalse((root / "brain/proposals/Acme-Deal").exists())
+            self.assertFalse((root / "brain/Beta-Deal").exists())
 
     def test_change_records_and_readbacks_do_not_reach_case(self):
         with tempfile.TemporaryDirectory() as tmp:
