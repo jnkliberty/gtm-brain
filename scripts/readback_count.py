@@ -133,7 +133,9 @@ def window_stats(rows, start, end, problems):
             continue
         delivered.add(who)
         for t in touches:
-            cls = t["reply_class"].strip()
+            cls = t["reply_class"].strip().lower()
+            if cls and cls not in by_class:
+                problems.append(f"{t['touch_id']}: unknown reply_class {t['reply_class']!r}; counted as a reply")
             if cls in by_class:
                 by_class[cls].add(who)
             reply_dated = dated(t, "replied_at", problems)
@@ -275,7 +277,7 @@ def self_test():
         ["b2", "c1", "", "", "", "", "email", "outbound", "x", "", "2026-09-12", "delivered", "2026-09-13", "interest", "", "s", "v"],
         ["b3", "c2", "", "", "", "", "email", "outbound", "x", "", "2026-09-10", "bounced", "", "", "", "s", "v"],
         ["b4", "c3", "", "", "", "", "email", "outbound", "x", "", "2026-09-10", "bounced", "", "", "", "s", "v"],
-        ["b5", "c3", "", "", "", "", "email", "outbound", "x", "", "2026-09-14", "sent", "2026-09-15", "opt-out", "", "s", "v"],
+        ["b5", "c3", "", "", "", "", "email", "outbound", "x", "", "2026-09-14", "sent", "2026-09-15", "Opt-out", "", "s", "v"],
         # candidate: tagged; one auto-reply; one inbound row and one other change inside the window
         ["k1", "c4", "", "", "", "", "email", "outbound", "x", "chg", "2026-10-02", "delivered", "2026-10-03", "auto-reply", "", "s2", "v"],
         ["k2", "", "", "", "Ann@D.example", "", "email", "outbound", "x", "chg", "2026-10-03", "delivered", "2026-10-04", "question", "", "s", "v"],

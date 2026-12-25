@@ -320,6 +320,13 @@ def check_person(person: dict, sup_rows: list[dict], touch_rows: list[dict],
     p_doms = person_domains(person)
     p_dom = p_doms[0] if p_doms else ""
     has_identifier = bool(p_email or p_li or p_cid)
+    # suppression.csv has no contact ID, so a person given by ID is matched through the email and URL on their touches.
+    emails, urls = {p_email} - {""}, {p_li} - {""}
+    if p_cid:
+        for row in touch_rows:
+            if (row.get("contact_id") or "").strip() == p_cid:
+                emails |= {norm_email(row.get("email"))} - {""}
+                urls |= {norm_linkedin(row.get("linkedin_url"))} - {""}
 
     blocking_rows = []
     expired_rows = []
@@ -348,7 +355,7 @@ def check_person(person: dict, sup_rows: list[dict], touch_rows: list[dict],
 
         matched_rule = None
         if scope == "person":
-            if (p_email and r_email and p_email == r_email) or (p_li and r_li and p_li == r_li):
+            if r_email in emails or r_li in urls:
                 matched_rule = "touch-suppress-person"
         elif scope == "company":
             if r_dom and r_dom in p_doms:
@@ -417,8 +424,8 @@ def check_person(person: dict, sup_rows: list[dict], touch_rows: list[dict],
         tid = (row.get("touch_id") or "").strip()
 
         person_match = (
-            (p_email and t_email and p_email == t_email)
-            or (p_li and t_li and p_li == t_li)
+            t_email in emails
+            or t_li in urls
             or (p_cid and t_cid and p_cid == t_cid)
         )
         if person_match:

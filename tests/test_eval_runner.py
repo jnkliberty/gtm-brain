@@ -46,6 +46,10 @@ class EvaluationBoundaryTests(unittest.TestCase):
                 "brain/rule-edits/2026-10-01-rule-act-now.md",
                 "brain/checks/jev-log.jsonl",
                 "brain/corrections.md",
+                "brain/proposals/2026-12-01-account-build-x.md",
+                "brain/calls/raw.txt",
+                "brain/moves/evidence.md",
+                "brain/provenance/review.md",
             )
             kept = ("brain/follow-through/README.md", "brain/rule-edits/README.md")
             for rel in kept + private:

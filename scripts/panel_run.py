@@ -492,6 +492,9 @@ def run_api(args, out, questions, names, env, transport):
     if not names:
         raise PanelError("input", "company name missing: pass --company \"Name\"")
     wanted = [e.strip() for e in args.engines.split(",") if e.strip()] if args.engines else []
+    unknown = sorted(set(wanted) - set(ADAPTERS))
+    if unknown:
+        raise PanelError("input", "unknown engine(s) for --engines: " + ", ".join(unknown))
     questions = pick_prompts(args.prompts, questions)
     active, skipped = pick_engines(wanted, env)
     if not active:

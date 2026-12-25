@@ -25,7 +25,7 @@ Every rule below matches a person the same way.
 
 ## Rules
 
-- `touch-suppress-person`: a `person`-scope row in `suppression.csv` that matches the person by email or LinkedIn URL blocks that person. Its `company_domain` describes the person only; it never covers a colleague.
+- `touch-suppress-person`: a `person`-scope row in `suppression.csv` that matches the person by email or LinkedIn URL blocks that person. The email and LinkedIn URL on a `touches.csv` row with the person's `contact_id` count as theirs. Its `company_domain` describes the person only; it never covers a colleague.
 - `touch-suppress-company`: a `company`-scope row blocks every person whose domain equals its `company_domain`, ignoring case and a leading `www.`.
 - `touch-optout-all-channels`: an opt-out blocks every channel (email, LinkedIn, phone, event, other), not only the channel it arrived on. It never expires: an `expires_at` on an opt-out row is reported and ignored. A `touches.csv` row that matches the person and has `reply_class` `opt-out` blocks them the same way, even with no suppression row. That case also proposes a suppression row for a person to add, but only with an email or a LinkedIn URL to match on; without one, it lists the gap instead.
 - `touch-expiry`: a suppression row with any reason other than `opt-out` blocks until its `expires_at`. On the run date or later the row is expired: report it, and it does not block. An empty `expires_at` never expires.
