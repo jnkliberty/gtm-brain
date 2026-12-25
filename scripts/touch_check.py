@@ -327,6 +327,7 @@ def check_person(person: dict, sup_rows: list[dict], touch_rows: list[dict],
             if (row.get("contact_id") or "").strip() == p_cid:
                 emails |= {norm_email(row.get("email"))} - {""}
                 urls |= {norm_linkedin(row.get("linkedin_url"))} - {""}
+                p_doms = list(dict.fromkeys(p_doms + person_domains(row)))
 
     blocking_rows = []
     expired_rows = []

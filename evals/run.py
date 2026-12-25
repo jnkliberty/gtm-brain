@@ -59,6 +59,10 @@ def clear_private(work):
     for old in (brain / "checks").rglob("*"):
         if old.is_file():
             old.unlink()
+    # A folder name can be private too ("proposals/Acme-Deal/").
+    for old in sorted(brain.glob("*/**/"), reverse=True):
+        if old.parent != brain and not any(old.iterdir()):
+            old.rmdir()
 
 
 def localize_links(work):
