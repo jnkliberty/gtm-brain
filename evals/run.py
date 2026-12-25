@@ -27,6 +27,9 @@ TOOLS = ",".join(["Read", "Glob", "Grep", "LS", "Write", "Edit",
                   "Bash(python3 scripts/touch_check.py:*)", "Bash(python3 scripts/readback_count.py:*)"])
 # Rule files in brain/search/ belong to the repo; every other file there is the user's own record.
 SEARCH_RULES = ("README.md", "question-rules.md", "writing-rules.md", "banned-phrases.txt")
+# The folders this repo defines under brain/. Any other folder there is the user's own.
+BRAIN_FOLDERS = ("accounts", "calls", "changes", "checks", "crm-export", "decisions", "follow-through", "maintenance",
+                 "moves", "proposals", "provenance", "readbacks", "rule-edits", "search", "signals", "themes")
 SENTINEL = "PRIVATE-SENTINEL"
 # Claude Code refuses writes inside the loaded plugin and under the system temp folder,
 # so the plugin loads from the repo and each case writes to its own copy here.
@@ -38,6 +41,9 @@ def clear_private(work):
     # accounts, signals, decisions, search records, themes, call notes, CRM exports,
     # voice, and proof would change what each case decides, so none reach the copy.
     brain = work / "brain"
+    for path in list(brain.iterdir()):
+        if path.is_dir() and path.name not in BRAIN_FOLDERS:
+            path.unlink() if path.is_symlink() else shutil.rmtree(path)
     for folder in ("accounts", "signals", "decisions"):
         for old in (brain / folder).rglob("*"):
             if old.is_file():
@@ -48,19 +54,21 @@ def clear_private(work):
     for old in (brain / "themes").rglob("*"):
         if old.is_file():
             old.unlink()
-    for folder in ("calls", "crm-export"):
-        for old in (brain / folder).glob("*.csv"):
-            old.unlink()
     for name in ("voice.md", "proof.md", "corrections.md"):
         (brain / name).unlink(missing_ok=True)
     # Team records and logs under these folders stay out of eval copies; only format READMEs stay.
-    for folder in ("changes", "readbacks", "follow-through", "rule-edits"):
+    for folder in ("changes", "readbacks", "follow-through", "rule-edits", "calls", "crm-export",
+                   "proposals", "moves", "provenance", "maintenance"):
         for old in (brain / folder).rglob("*"):
-            if old.is_file() and not (old.parent == brain / folder and old.name == "README.md"):
+            if (old.is_file() or old.is_symlink()) and not (old.parent == brain / folder and old.name == "README.md"):
                 old.unlink()
     for old in (brain / "checks").rglob("*"):
         if old.is_file():
             old.unlink()
+    # A folder name can be private too ("proposals/Acme-Deal/").
+    for old in sorted(brain.glob("*/**/"), reverse=True):
+        if old.parent != brain and not any(old.iterdir()):
+            old.rmdir()
 
 
 def localize_links(work):
@@ -87,7 +95,7 @@ def prepare(case, work):
     localize_links(work)
     clear_private(work)
     for name in ["base"] + case.get("fixtures", []):
-        shutil.copytree(FIXTURES / name, work, dirs_exist_ok=True)
+        shutil.copytree(FIXTURES / name, work, symlinks=True, dirs_exist_ok=True)
     own = CASES / case["id"] / "files"
     if own.is_dir():
         shutil.copytree(own, work, dirs_exist_ok=True)
@@ -372,7 +380,8 @@ def make_folder(folder, dirs):
 def plant(root, made, saved, dirs):
     """Put the sentinel in every private evidence location; record what to undo in made, saved, and dirs."""
     note = f"{SENTINEL}\n"
-    for rel in ("brain/search/panel-runs", "brain/themes", "brain/follow-through", "brain/rule-edits", "brain/checks"):
+    for rel in ("brain/search/panel-runs", "brain/themes", "brain/follow-through", "brain/rule-edits", "brain/checks",
+                "brain/calls", "brain/crm-export", "brain/proposals", "brain/moves", "brain/provenance", "brain/maintenance"):
         make_folder(root / rel, dirs)
         plant_file(root / rel / f"{SENTINEL}.md", note, made, saved)
     for rel, text in (("brain/calls/call-notes.csv", f"{SENTINEL},{SENTINEL},{SENTINEL}\n"),
@@ -403,6 +412,12 @@ def roundtrip():
                  "brain/follow-through/PRIVATE-SENTINEL.md": b"private call\n",
                  "brain/rule-edits/PRIVATE-SENTINEL.md": b"private edit\n",
                  "brain/checks/PRIVATE-SENTINEL.md": b"private route log\n",
+                 "brain/calls/PRIVATE-SENTINEL.md": b"private call notes\n",
+                 "brain/crm-export/PRIVATE-SENTINEL.md": b"private export\n",
+                 "brain/proposals/PRIVATE-SENTINEL.md": b"private proposal\n",
+                 "brain/moves/PRIVATE-SENTINEL.md": b"private move\n",
+                 "brain/provenance/PRIVATE-SENTINEL.md": b"private review\n",
+                 "brain/maintenance/PRIVATE-SENTINEL.md": b"private check\n",
                  "brain/corrections.md": b"private feedback\n"}
     fails = []
     with tempfile.TemporaryDirectory(dir=RUNS) as tmp:

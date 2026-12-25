@@ -116,6 +116,33 @@ class TouchCheckCLITests(unittest.TestCase):
             self.assertEqual(by_id["c"]["status"], "unknown")
             self.assertEqual(by_id["u"]["status"], "blocked")
 
+    def test_optout_found_through_the_email_or_url_on_a_contact_id_touch(self):
+        row = ["", "", "", "email", "outbound", "x", "", "2026-01-10", "delivered", "", "", "", "sam", "seq"]
+        with tempfile.TemporaryDirectory() as tmp:
+            sup_p, tch_p, src_p, rul_p = self._write_fixture(
+                pathlib.Path(tmp),
+                sup_rows=[["S1", "person", "a@b.example", "", "", "opt-out", "2026-09-01", "", "crm"],
+                          ["S2", "person", "", "linkedin.com/in/x2", "", "opt-out", "2026-09-01", "", "crm"],
+                          ["S3", "company", "", "", "blocked.example", "opt-out", "2026-09-01", "", "crm"]],
+                tch_rows=[["T1", "X1", "", "", "A@b.example"] + row[2:],
+                          ["T2", "X2", "", "", "", "https://www.linkedin.com/in/x2/"] + row[3:],
+                          ["T3", "X3", "", "", "ok@b.example"] + row[2:],
+                          ["T4", "X4", "", "", "pat@blocked.example"] + row[2:],
+                          ["T5", "X5", "", "", "lee@blocked.example"] + row[2:]],
+            )
+            proc = subprocess.run(
+                [sys.executable, str(REPO / "scripts/touch_check.py"),
+                 "--today", "2026-10-02", "--suppression", str(sup_p), "--touches", str(tch_p),
+                 "--sources", str(src_p), "--rules", str(rul_p),
+                 *(a for i in ("X1", "X2", "X3", "X4") for a in ("--person", json.dumps({"id": i, "contact_id": i}))),
+                 # X5 moved from blocked.example to a new employer.
+                 "--person", json.dumps({"id": "X5", "contact_id": "X5", "email": "lee@new.example"})],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            status = {p["id"]: p["status"] for p in json.loads(proc.stdout)["people"]}
+            self.assertEqual(status, {"X1": "blocked", "X2": "blocked", "X3": "clear", "X4": "blocked", "X5": "clear"})
+
     def test_cli_malformed_person_and_header_only_proposal(self):
         proc = subprocess.run(
             [sys.executable, str(REPO / "scripts/touch_check.py"),
