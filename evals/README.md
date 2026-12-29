@@ -20,10 +20,9 @@ Your own records never reach a case. Before the fixtures are copied in, the runn
 
 - every file under `brain/search/` except the four rule files (`README.md`, `question-rules.md`, `writing-rules.md`, `banned-phrases.txt`), including `brain/search/panel-runs/`;
 - every file under `brain/themes/`;
-- `brain/calls/*.csv` and `brain/crm-export/*.csv`;
 - `brain/voice.md`, `brain/proof.md`, and `brain/corrections.md`;
 - all files below `brain/accounts/`, `brain/signals/`, `brain/decisions/`, and `brain/checks/`;
-- all records below `brain/changes/`, `brain/readbacks/`, `brain/follow-through/`, and `brain/rule-edits/` (only their format `README.md` files stay).
+- all records below `brain/changes/`, `brain/readbacks/`, `brain/follow-through/`, `brain/rule-edits/`, `brain/calls/`, `brain/crm-export/`, `brain/proposals/`, `brain/moves/`, `brain/provenance/`, and `brain/maintenance/` (only their format `README.md` files stay).
 
 `evals/fixtures/base/` then restores the invented Contoso and Northwind versions, byte-identical to the committed sample files in `brain/`. If you change a committed sample file in `brain/`, copy it to `evals/fixtures/base/brain/` too (verified by `tests/test_eval_runner.py`).
 
@@ -33,7 +32,7 @@ Check this with the sentinel test, which needs no `claude` session:
 python3 evals/run.py --sentinel
 ```
 
-It plants `PRIVATE-SENTINEL` in ten private locations, including Follow-through records, proposed rule edits, routing logs, and the corrections log. It builds an eval copy and fails if the marker appears in any file name or content. It then restores every planted file byte for byte.
+It plants `PRIVATE-SENTINEL` in 16 private locations, including Follow-through records, proposed rule edits, routing logs, and the corrections log. It builds an eval copy and fails if the marker appears in any file name or content. It then restores every planted file byte for byte.
 
 ## Tools a case may use
 

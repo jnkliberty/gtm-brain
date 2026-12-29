@@ -78,6 +78,12 @@ class SpendStopTests(unittest.TestCase):
         self.assertIn("bq-999", err)
         self.assertEqual(self.transport.calls, [])
 
+    def test_unknown_engine_is_rejected_with_no_call(self):
+        code, err = self.run_cli("--engines", "chatgpt,gemni", "--max-calls", "100")
+        self.assertEqual(code, panel.EXIT_INPUT)
+        self.assertIn("gemni", err)
+        self.assertEqual(self.transport.calls, [])
+
     def test_prompt_flag_with_no_ids_is_rejected_with_no_call(self):
         code, err = self.run_cli("--prompts", " , ", "--max-calls", "100")
         self.assertEqual(code, panel.EXIT_INPUT)
